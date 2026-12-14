@@ -4,7 +4,7 @@ Read this before working on the project. It describes the current scope, code, a
 
 ## 1. Overview
 
-Quranic is a static site for distinct Quran-learning games. Its first game, **Surah learning**, practises all 114 surahs' order, transliterated names, and English meanings. The README's deployment instructions target GitHub Pages, serving the repository root from the `main` branch.
+Quranic is a static site for distinct Quran-learning games. **Surah learning** practises the 114 surahs' order, transliterated names, and English meanings; **Names of Allah** practises the Arabic names, their transliterations, and English meanings in a user-approved list. The README's deployment instructions target GitHub Pages, serving the repository root from the `main` branch.
 
 ## 2. Design goals
 
@@ -34,6 +34,10 @@ Quranic is a static site for distinct Quran-learning games. Its first game, **Su
 | `games/surah-learning/index.html` | Setup, study, and quiz screens for the Surah learning game. |
 | `games/surah-learning/data.js` | Classic script defining the global `SURAHS` array of 114 records. |
 | `games/surah-learning/game.js` | Modes, round generation, rendering, answers, and per-mode progress. |
+| `games/names-of-allah/index.html` | Setup, study, and quiz screens for Names of Allah. |
+| `games/names-of-allah/data.js` | Classic script defining the global `NAMES` array of 99 source records. |
+| `games/names-of-allah/game.js` | Names of Allah modes, distractor rules, rendering, answers, and per-mode progress. |
+| `names-of-allah.json` | User-approved source data and metadata for the Names of Allah game; not loaded at runtime. |
 | `src/input.css` | Tailwind CSS input and config reference. |
 | `tailwind.config.js` | Scans the landing page and game HTML/JavaScript; uses media-based dark mode. |
 | `output.css` | Generated production stylesheet linked by the pages. |
@@ -54,7 +58,9 @@ Build the production CSS with the local Tailwind v4 standalone CLI:
 
 To run locally, build the CSS and open `index.html` directly in a browser or use any static web server. For deployment, follow `README.md`: publish from GitHub Pages branch `main`, folder `/` (repository root).
 
-## 6. Surah data and provenance
+## 6. Game data and provenance
+
+### Surah learning
 
 - The user supplied and approved two data sources, `source-names.html` and `source-meanings.html`; both were deleted after extraction. The game does not load or require them.
 - Names and Arabic were extracted verbatim from the names source, trimming only surrounding Arabic whitespace. English meanings were taken from the meanings source and joined by number. URLs and other markup/scripts/styles were ignored; no other Quranic data source was used.
@@ -74,9 +80,53 @@ To run locally, build the CSS and open `index.html` directly in a browser or use
 
 The study view marks these eight meanings with `*` and explains their provenance. The source meanings also received these clear spelling/capitalisation fixes in `data.js`: 1 `The opener` → `The Opener`; 2 `The cow` → `The Cow`; 38 `The letter Saad` → `The Letter Saad`; 64 `Mutual Disposession` → `Mutual Dispossession`; 79 `Those who drag forth` → `Those Who Drag Forth`; 86 `The Nightcommer` → `The Nightcomer`; 102 `Vying for increase` → `Vying for Increase`.
 
+### Names of Allah
+
+- `names-of-allah.json` is the user's complete, approved source for this game. Its `_meta` block records the fields, source provenance, exact duplicate meanings, and the three entries excluded from the game. No other source was used.
+- The game data was extracted verbatim: Arabic and transliteration from 99namesofallah.name, English meanings from alislam.org, and `meaningSource` values preserved as `"alislam"` or `"user"`. No stored source values were corrected or normalised.
+- Positions 66 and 67 have `meaningSource: "user"` because the site owner supplied their meanings. Position 66 uses “The One”, deliberately different from alislam.org's “The Unique”; position 67 uses “The Unique”, which alislam.org does not list.
+- The source has 99 entries with a list position, not a canonical order. The game uses positions only to choose practice ranges and label the study table; it never asks or teaches a position as a fact.
+- The source's unusual wording is retained, including “The Responser”, “The Distresser”, “The Preventer”, “The Propitious”, and “The Expediter”.
+- The three metadata entries excluded from play are “The Lord” (`ar-rabb`), “The Sufficient” (`al-kāfī`), and “The Healer” (`aš-šāfī`); the approved data does not supply their Arabic forms for this list.
+
+The source metadata marks these exact duplicate meanings:
+
+| Meaning | Positions |
+| --- | --- |
+| The Originator | 12, 58 |
+| The Knowing | 19, 31 |
+| The Just | 29, 86 |
+| The Great | 33, 37 |
+| The Reckoner | 40, 57 |
+| The Powerful | 69, 70 |
+
+The game also treats these source meanings as close-meaning groups and does not use one member as another's distractor. The exact duplicates above are included in these groups.
+
+| Meaning group | Source meanings (positions) |
+| --- | --- |
+| Mercy/forgiveness | The Gracious (1), The Merciful (2), The Forgiver (14), The All-forgiving (34), The Loving (47), The Pardoner (82), The Compassionate (83) |
+| Protection | The Guardian of Faith (6), The Protector (7), The Preserver (38) |
+| Strength | The Mighty (8), The Strong (53), The Firm (54), The Powerful (69, 70) |
+| Compulsion | The Compeller (9), The Subduer (15) |
+| Grandeur | The Majestic (10), The Great (33, 37), The High (36), The Sublime (41), The Glorious (48), The Noble (65), The Most Exalted (78) |
+| Creation | The Creator (11), The Originator (12, 58), The Fashioner (13) |
+| Giving | The Bestower (16), The Generous (42) |
+| Sovereignty | The Sovereign (3), The Governor (77), The Owner of Sovereignty (84) |
+| Provision | The Provider (17), The Sustainer (39) |
+| Knowledge | The Knowing (19, 31) |
+| Abasement | The Abaser (22), The Humiliator (25) |
+| Witnessing | The Watchful (43), The Witness (50) |
+| Justice | The Just (29, 86) |
+| Forbearance | The Forbearing (32), The Patient (99) |
+| Reckoning | The Reckoner (40, 57) |
+| Oneness | The One (66), The Unique (67) |
+| Permanence | The Eternal (68), The Everlasting (96) |
+| Self-sufficiency | The Self-Subsisting (63), The Self-Sufficient (88) |
+| Guidance | The Guide (94), The Guide to the Right Path (98) |
+
 ## 7. Game behaviour
 
-### Modes and rounds
+### Surah learning
 
 | Mode | Practice |
 | --- | --- |
@@ -94,9 +144,26 @@ The study view marks these eight meanings with `*` and explains their provenance
 - Press 1–4 to select a choice, then Enter or **Check answer**. Number-entry modes use a numeric input and accept only integer values 1–114. Feedback is inline and gives the right answer; answers are scored once per question.
 - Arabic text from the approved names source is preserved in `data.js`, displayed with `lang="ar"`, `dir="rtl"`, and system serif fonts. The study view lists all 114 numbers, transliterations, Arabic names, and meanings.
 
+### Names of Allah
+
+| Mode | Practice |
+| --- | --- |
+| Arabic → transliteration | Choose the transliteration for an Arabic name. |
+| Transliteration → Arabic | Choose the Arabic name for a transliteration. |
+| Transliteration → meaning | Choose the English meaning for a transliteration. |
+| Meaning → transliteration | Choose the transliteration for an English meaning. |
+| Arabic → meaning | Choose the English meaning for an Arabic name. |
+| Meaning → Arabic | Choose the Arabic name for an English meaning. |
+
+- Practice ranges cover all 99 source entries or groups of about ten by list position. Each round asks every eligible entry once in shuffled order; positions are not shown in quiz questions.
+- Distractors may come from any of the 99 actual source records, regardless of the selected target range. Same/near-synonymous meaning groups, near-duplicate English labels (such as All-Hearing/All-Seeing and Giver of Life/Giver of Death), and close transliterations are filtered from choices; comparison-only normalisation does not alter displayed source values. In the two meaning-to-name modes, every entry in a multi-name meaning group is omitted as a target so the English prompt has one unambiguous answer.
+- Transliteration and Arabic are the primary pair; the four modes linking either one with an English meaning provide the third leg of practice. The study view lists all 99 records with a column explicitly labelled “List position”.
+- The study view states the source's limitation on single-phrase meanings and names both sources without implying endorsement. Arabic is displayed with `lang="ar"`, `dir="rtl"`, and system serif fonts.
+- Press 1–4 to select a choice, then Enter or **Check answer**. Feedback is inline and shows the complete correct record; each answer is scored once.
+
 ### Progress storage
 
-Each mode has independent progress under `quranic.surahs.v1.<mode>`, where `<mode>` is one of `number-name`, `name-number`, `name-meaning`, `meaning-name`, `meaning-number`, `arabic-name`, or `order`. Each key stores JSON `{ version: 1, surahs: { "1": { attempts, correct } } }`; entries are per-surah counts for that mode. Stored mode/version, surah keys (1–114), and non-negative integer counts (`correct` cannot exceed `attempts`) are validated. If any value is invalid, that mode starts with empty progress. Every storage read/write/removal is guarded; storage failures do not stop play. Progress can be reset for the current mode using an inline confirmation; the active round itself is not persisted.
+Surah learning keeps progress under `quranic.surahs.v1.<mode>`; Names of Allah uses the separate namespace `quranic.names.v1.<mode>`, where `<mode>` is one of `arabic-transliteration`, `transliteration-arabic`, `transliteration-meaning`, `meaning-transliteration`, `arabic-meaning`, or `meaning-arabic`. Each key stores JSON `{ version: 1, names: { "1": { attempts, correct } } }` with per-list-entry counts for that mode. Stored mode/version, position keys (1–99), and non-negative integer counts (`correct` cannot exceed `attempts`) are validated. Invalid values are ignored as empty progress. Every storage read/write/removal is guarded; storage failures do not stop play. Each game provides a per-mode inline reset confirmation; unfinished rounds are not persisted.
 
 ## 8. Design decisions and rationale
 
@@ -107,6 +174,9 @@ Each mode has independent progress under `quranic.surahs.v1.<mode>`, where `<mod
 - Filter semantically close meanings as well as near-identical text so a correct answer does not have a misleading distractor.
 - Let distractors come from the full data set while limiting question targets to the chosen range, so even small ranges can offer four real choices.
 - Mark the selected answer through `aria-pressed` with a persistent blue background/ring, keeping font weight unchanged to avoid shifting text.
+- Keep each game's data, meaning rules, and progress namespace separate; the Names of Allah game uses only its approved local JSON and never treats list position as a canonical name order.
+- Omit ambiguous meaning prompts rather than adding words to the source meanings or accepting several names as one answer.
+- Filter close transliteration spellings even in Arabic-answer modes, while keeping every original transliteration and Arabic value unchanged in the data and UI.
 
 ## 9. Known limitations and ideas
 
@@ -114,3 +184,6 @@ Each mode has independent progress under `quranic.surahs.v1.<mode>`, where `<mod
 - Arabic glyph appearance depends on the player's browser and installed system fonts. It rendered in a local Chrome check, but has not been checked across browsers or devices.
 - A future typing mode may accept transliterated names leniently, ignoring case, hyphens, and apostrophe/backtick differences. It is not built in this version.
 - The original source HTML files have been deleted. `games/surah-learning/data.js` is the self-contained runtime data; ask the user to restore the sources if a later source-level audit is needed.
+- The three Names of Allah metadata exclusions (“The Lord”, `ar-rabb`; “The Sufficient”, `al-kāfī`; and “The Healer”, `aš-šāfī`) are ideas for possible future inclusion only if an approved source supplies their Arabic forms.
+- A future Names of Allah typing mode may accept transliterations leniently, ignoring case, diacritics, hyphens, and apostrophes. The extracted records keep the original transliteration as a separate field to support this.
+- `names-of-allah.json` remains the approved provenance source; `games/names-of-allah/data.js` is self-contained at runtime.
